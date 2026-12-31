@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><title>岁末问候 · 2026</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#420b13;color:#ffebc6;font-family:"Songti SC",SimSun,serif;text-align:center}main{margin:auto;width:min(100%,620px);height:100vh;height:100dvh;position:relative;overflow:hidden;background:radial-gradient(ellipse at 30% 20%,#ab3332,#761521 68%,#5e0e1a);display:grid;place-items:center;touch-action:pan-y pinch-zoom}main:before,main:after{content:"";position:absolute;width:120%;aspect-ratio:1;border:1px solid #ffd79244;border-radius:50%;top:65%;left:-52%;box-shadow:0 0 0 13px #811c2009,0 0 0 14px #ffd79222,0 0 0 30px #811c2011,0 0 0 31px #ffd79222;pointer-events:none}main:after{top:-71%;left:33%}
+form{width:92%;padding:6vh 0;border-block:1px solid #f9d59666;z-index:1}h1{font:normal clamp(36px,12vw,68px) KaiTi,STKaiti,serif;letter-spacing:.14em;margin:4vh 0 8vh;padding-left:.14em}small{letter-spacing:4px;font:14px Georgia;letter-spacing:4px}input,button{color:inherit;background:none;font:16px inherit;cursor:pointer;border:none;font-family:inherit;font-size:16px;min-height:44px}input,#enter{display:block;width:210px;margin:16px auto;border:1px solid #eec88788;text-align:center;border-radius:3px;letter-spacing:2px}input::placeholder{color:#ffe1baad}#enter{background:#f8deb1;color:#781724;letter-spacing:5px}#note{font-size:13px;min-height:18px}
+article{position:absolute;inset:0;background:#fff9ee;color:#83202a;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);z-index:2}header,footer{display:flex;align-items:center;justify-content:space-between;width:92%;min-height:46px}header{border-bottom:1px solid #b88b5966;letter-spacing:3px;font-size:19px}footer{border-top:1px solid #b88b5966;font:14px Georgia;letter-spacing:2px}button{min-width:44px}#sound{font-size:14px}#pics{width:100%;display:flex;gap:1.2vh;align-items:center;justify-content:center;flex-direction:column}img{display:block;width:96%;height:auto;max-height:calc(48dvh - 65px);object-fit:contain;cursor:zoom-in}p{font-size:21px;letter-spacing:2px;margin:5vh 0}aside{position:fixed;inset:0;background:#140f0e;display:grid;place-items:center;z-index:3;color:white}aside img{max-height:100dvh;width:100%;cursor:zoom-out}aside button{position:absolute;top:5%;right:3%;background:#0007;border-radius:50%;font-size:24px}aside span{position:absolute;bottom:4%;background:#0008;padding:5px 12px} [hidden]{display:none!important}
+@media(orientation:landscape){main{width:100%}article{padding:0}#pics{flex-direction:row}#pics img{width:48%;max-height:calc(100dvh - 108px)}form{width:80%;padding:2vh}h1{font-size:min(12vh,66px);margin:3vh}input,#enter{margin:8px auto}p{width:42%}}
+</style>
+<main><form><small>2026 · 12 · 31</small><h1>岁末问候</h1><button disabled id="enter">正在加载…</button><div id="note" role="status"></div></form>
+<article hidden><header>岁末问候<small>12 · 31</small><button id="sound">♫ 音乐</button></header><div id="pics"></div><footer><button id="prev" aria-label="上一页">←</button><span id="count"></span><button id="next" aria-label="下一页">→</button></footer></article>
+<aside hidden><img alt="大图"><button aria-label="关闭">×</button><span></span></aside></main>
+<script>
+const $=s=>document.querySelector(s),book=$('article'),box=$('aside'),music=new Audio(),urls=[],sound=$('#sound'),note=$('#note')
+let page=0,zoom=0,x,y,swipe=0
+music.loop=true;music.volume=.48
+music.onplay=()=>sound.textContent='♫ 暂停'
+music.onpause=()=>sound.textContent='♫ 播放'
+function play(){music.play().catch(()=>sound.textContent='♫ 播放')}
+sound.onclick=()=>music.paused?play():music.pause()
+function show(n){
+ page=Math.min(13,Math.max(0,n));let el=$('#pics');el.replaceChildren()
+ for(let i=page*2;i<Math.min(27,page*2+2);i++){
+ let im=new Image();im.src=urls[i];im.alt='走访照片 '+(i+1);im.onclick=()=>large(i);el.append(im)}
+ if(page===13)el.insertAdjacentHTML('beforeend','<p>这一年，大家辛苦了。</p>')
+ $('#count').textContent=String(page+1).padStart(2,'0')+'　/　14'
+ $('#next').textContent=page===13?'重看':'→'
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)el.animate?.([{opacity:.2,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:380})
+}
+function large(i){zoom=Math.min(26,Math.max(0,i));box.hidden=false;$('aside img').src=urls[zoom];$('aside span').textContent=(zoom+1)+' / 27'}
+box.onclick=()=>{box.hidden=true;show(zoom>>1)}
+function move(d){if(!box.hidden)large(zoom+d);else if(!book.hidden)show(page+d)}
+$('#prev').onclick=()=>move(-1);$('#next').onclick=()=>show(page===13?0:page+1)
+document.ontouchstart=e=>{x=e.touches.length===1?e.touches[0].clientX:null;y=e.touches[0].clientY}
+document.ontouchend=e=>{if(x==null||visualViewport?.scale>1)return;let t=e.changedTouches[0],dx=x-t.clientX;if(Math.abs(dx)>Math.max(38,Math.abs(y-t.clientY))){swipe=Date.now();move(Math.sign(dx))}}
+document.addEventListener('click',e=>{if(Date.now()-swipe<300)e.stopPropagation()},true)
+document.onkeydown=e=>{if(e.key==='Escape'&&!box.hidden)box.click();if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)}
+
+const b=$('#enter'),token=location.hash.slice(1).split(/[?&]/)[0]
+async function prepare(){
+ if(!/^[a-z0-9]{14}$/.test(token)){b.textContent='请使用完整链接';return}
+ if(!crypto.subtle){b.textContent='请用系统浏览器打开';return}
+ b.disabled=true;b.textContent='正在加载…';note.textContent=''
+ try{
+ const r=await fetch('./index.html?v=20261231')
+ if(!r.ok)throw Error()
+ const reader=r.body?.getReader()
+ let html=''
+ if(reader){const decoder=new TextDecoder();for(;;){const {done,value}=await reader.read();if(done)break;html+=decoder.decode(value,{stream:true});note.textContent=Math.min(99,Math.floor(html.length/101790))+'%'}html+=decoder.decode()}
+ else html=await r.text()
+ const match=html.match(/id="pack"[^>]*>([A-Za-z0-9+/=]+)/)
+ if(!match)throw Error()
+ let data=Uint8Array.from(atob(match[1]),c=>c.charCodeAt(0))
+ let raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(token),'PBKDF2',false,['deriveKey'])
+ let key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:data.slice(0,16),iterations:600000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['decrypt'])
+ let buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(16,28)},key,data.subarray(28))
+ let v=new DataView(buf),p=0
+ while(p<buf.byteLength){let len=v.getUint32(p);p+=4;urls.push(URL.createObjectURL(new Blob([new Uint8Array(buf,p,len)],{type:urls.length===27?'audio/mpeg':'image/jpeg'})));p+=len}
+
+ music.src=urls.pop();b.textContent='翻开画册';note.textContent='';b.disabled=false
+ }catch(err){b.textContent='重新加载';b.disabled=false;note.textContent='请检查网络和链接是否完整'}
+}
+$('form').onsubmit=e=>{e.preventDefault();if(!urls.length)return prepare();$('form').hidden=true;book.hidden=false;show(0);play()}
+prepare()
+</script></html>
