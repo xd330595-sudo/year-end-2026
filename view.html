@@ -31,9 +31,36 @@ figure+figure img{animation-direction:reverse}#pics p{animation:lift 1.7s .8s bo
 @keyframes drift{from{transform:scale(1.045)}to{transform:scale(1)}}
 @media(orientation:landscape){form{width:100%;padding-left:51%}#portrait{position:absolute;left:5%;top:50%;width:min(42%,105dvh);transform:translateY(-50%) rotate(-3deg)}h1{font-size:min(7vw,10vh);margin:6vh 0}figure{width:min(46%,calc(150dvh - 176px))}#pics figure img{width:100%;max-height:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+main{width:100%;background:radial-gradient(ellipse at 20% 8%,#a03027,#62111a 56%,#2c060c)}#portrait{transform:none;box-shadow:0 14px 40px #22000888;padding:3px;background:#efd7a7}#portrait:before{transform:none;inset:-8px;border-color:#f2cf8966}
+#enter{border-radius:2px}form small{letter-spacing:5px}article{overflow:hidden;background:#1b1110;color:#ffebcd;display:block;animation:fade 1s both}
+article:after{position:absolute;inset:0;content:'';background:linear-gradient(#1f070ba6,transparent 30%,transparent 66%,#130509b8);pointer-events:none}
+#pics{position:absolute;inset:0;perspective:none;display:block}
+#pics .scene{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;animation:fade .95s ease both}
+.haze{position:absolute;inset:-14%;background:center/cover;filter:blur(32px) brightness(.46) saturate(.75)}
+#pics figure{width:min(100%,144dvh);aspect-ratio:1.5;margin:0;animation:none;position:relative;box-shadow:0 18px 70px #0c040764;overflow:hidden}
+#pics figure img{width:100%;height:100%;object-fit:contain;animation:push 5.5s ease-out both}
+#pics .reverse img{animation-direction:reverse}
+#pics .scene.wipe{animation:pass 1.2s cubic-bezier(.3,.2,.1,1) both}
+#pics .glow:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,#ffe6b342,transparent 68%);animation:sweep 1.5s both;pointer-events:none}
+@keyframes push{from{transform:scale(1.032)}to{transform:scale(1)}}
+@keyframes pass{from{clip-path:inset(0 100% 0 0);opacity:.35}to{clip-path:inset(0);opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+header,footer{position:absolute;z-index:1;left:50%;transform:translateX(-50%);border:0;width:min(85%,680px)}
+header{top:calc(8dvh + env(safe-area-inset-top));flex-direction:column;gap:13px;font:31px KaiTi,STKaiti,serif;letter-spacing:.25em;padding-left:.25em;text-shadow:0 2px 18px #0005;animation:fade 1.5s both}
+header small{display:flex;align-items:center;gap:14px;font-size:11px;letter-spacing:3px}
+header small:before,header small:after{content:'';width:35px;height:1px;background:#efce9266}
+footer{bottom:calc(5dvh + env(safe-area-inset-bottom));height:62px;justify-content:space-between;border-top:1px solid #efd3a655}
+#auto{font:16px Georgia;width:44px;border:1px solid #ffebcd88;border-radius:50%}#prev,#next{font:26px Georgia}#sound{font-size:13px;min-width:60px;padding:0}#bar{background:#f3cc8e}
+#count{font:14px Georgia;letter-spacing:1px}
+#end{position:absolute;bottom:19dvh;z-index:2;left:0;right:0;font:22px KaiTi,STKaiti,serif;letter-spacing:3px;animation:lift 1.3s both}
+@media(orientation:landscape){#portrait{transform:translateY(-50%)}header{top:2%;font-size:19px;gap:4px}header small{font-size:10px}
+#pics figure{width:min(100%,116dvh)}footer{bottom:1%;height:48px;width:min(80%,480px)}#end{bottom:14%;font-size:18px;text-shadow:0 1px 6px #000;background:#1e0a0a99;padding:10px}article:after{background:linear-gradient(#160807c7,transparent 14%,transparent 84%,#140506cc)}}
+@media(max-height:520px) and (orientation:landscape){header{display:none}#pics figure{width: min(100%,calc(150dvh - 84px));margin-bottom:56px}footer{bottom:0;height:54px}}
 </style>
 <main><form><small>2026 · 12 · 31</small><h1><span style="--i:0">岁</span><span style="--i:1">末</span><span style="--i:2">问</span><span style="--i:3">候</span></h1><div id="portrait"></div><button disabled id="enter">正在加载…</button><div id="note" role="status"></div></form>
-<article hidden><header>岁末问候<button id="auto">Ⅱ 自动</button><button id="sound">♫ 音乐</button></header><div id="pics"></div><footer><div id="bar"></div><button id="prev" aria-label="上一页">←</button><span id="count"></span><button id="next" aria-label="下一页">→</button></footer></article>
+<article hidden><header>岁末问候<small>2026 · 12 · 31</small></header><div id="pics"></div><div id="end" hidden>这一年，大家辛苦了。</div><footer><div id="bar"></div><span id="count"></span><button id="prev" aria-label="上一张">‹</button><button id="auto" aria-label="自动播放或暂停">Ⅱ</button><button id="next" aria-label="下一张">›</button><button id="sound">♫ 音乐</button></footer></article>
 <aside hidden><img alt="大图"><button aria-label="关闭">×</button><span></span></aside></main>
 <script>
 const $=s=>document.querySelector(s),book=$('article'),box=$('aside'),music=new Audio(),urls=[],sound=$('#sound'),note=$('#note')
@@ -44,20 +71,26 @@ music.onpause=()=>sound.textContent='♫ 播放'
 function play(){music.play().catch(()=>sound.textContent='♫ 播放')}
 sound.onclick=()=>music.src?(music.paused?play():music.pause()):startMusic()
 
+
 function draw(n){
- schedule(n);
- page=Math.min(13,Math.max(0,n));let el=$('#pics');el.replaceChildren()
- for(let i=page*2;i<Math.min(27,page*2+2);i++){
- let im=new Image();im.src=urls[i];im.alt='走访照片 '+(i+1);im.onclick=()=>large(i);let f=document.createElement("figure");f.append(im);el.append(f)}
- if(page===13)el.insertAdjacentHTML('beforeend','<p>这一年，大家辛苦了。</p>')
- $('#count').textContent=String(page+1).padStart(2,'0')+'　/　14'
- $('#next').textContent=page===13?'重看':'→'
- if(!matchMedia('(prefers-reduced-motion:reduce)').matches)el.animate?.([{opacity:.2,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:380})
+ const old=page;page=n;schedule(n)
+ const el=$('#pics'),prev=el.lastElementChild
+ if(prev&&old===n)return
+ const scene=document.createElement('div')
+ scene.className='scene'+(n%2?' reverse':'')+(n%5===3?' wipe':'')+(n%4===1?' glow':'')
+ const bg=document.createElement('div');bg.className='haze';bg.style.backgroundImage='url('+urls[n]+')'
+ const f=document.createElement('figure'),im=new Image()
+ im.src=urls[n];im.alt='走访照片 '+(n+1);f.onclick=()=>large(n)
+ f.append(im);scene.append(bg,f);el.append(scene)
+ if(prev){prev.setAttribute('aria-hidden','true');prev.style.pointerEvents='none';setTimeout(()=>prev.remove(),1260)}
+ $('#count').textContent=String(n+1).padStart(2,'0')+' / 27'
+ $('#next').textContent=n===26?'↻':'›'
+ $('#end').hidden=n!==26
 }
 function enlarge(i){zoom=Math.min(26,Math.max(0,i));box.hidden=false;$('aside img').src=urls[zoom];$('aside span').textContent=(zoom+1)+' / 27'}
-box.onclick=()=>{box.hidden=true;show(zoom>>1)}
+box.onclick=()=>{box.hidden=true;show(zoom)}
 function move(d){if(book.hidden)return;stopAuto();if(!box.hidden)large(zoom+d);else if(!book.hidden)show(page+d)}
-$('#prev').onclick=()=>move(-1);$('#next').onclick=()=>{stopAuto();if(page===13)auto=true;show(page===13?0:page+1)}
+$('#prev').onclick=()=>move(-1);$('#next').onclick=()=>{stopAuto();if(page===26)auto=true;show(page===26?0:page+1)}
 document.ontouchstart=e=>{x=e.touches.length===1?e.touches[0].clientX:null;y=e.touches[0].clientY}
 document.ontouchend=e=>{if(x==null||visualViewport?.scale>1)return;let t=e.changedTouches[0],dx=x-t.clientX;if(Math.abs(dx)>Math.max(38,Math.abs(y-t.clientY))){swipe=Date.now();move(Math.sign(dx))}}
 document.addEventListener('click',e=>{if(Date.now()-swipe<300)e.stopPropagation()},true)
@@ -98,11 +131,13 @@ async function visit(i,big){
  }
  if(seq!==request)return
  tip.hidden=true
- if(big)enlarge(i);else draw(n)
+ let nextPhoto=new Image();nextPhoto.src=urls[i];try{await nextPhoto.decode()}catch{}
+ if(seq!==request)return
+ if(big)enlarge(i);else draw(i)
  load(n+1).catch(()=>{})
  if(n>0)load(n+2).catch(()=>{})
 }
-function show(n){visit(Math.min(13,Math.max(0,n))*2,false)}
+function show(n){visit(Math.min(26,Math.max(0,n)),false)}
 function large(i){stopAuto();visit(Math.min(26,Math.max(0,i)),true)}
 async function startMusic(){
  if(pendingMusic)return
@@ -130,16 +165,16 @@ async function prepare(){
 }
 
 let auto=!matchMedia('(prefers-reduced-motion:reduce)').matches,timer,progress
-function stopAuto(){auto=false;clearTimeout(timer);progress?.cancel();$('#auto').textContent='▷ 自动'}
+function stopAuto(){auto=false;clearTimeout(timer);progress?.cancel();$('#auto').textContent='▷'}
 function schedule(n){
  clearTimeout(timer);progress?.cancel()
- if(n===13||!auto){stopAuto();return}
- $('#auto').textContent='Ⅱ 自动'
+ if(n===26||!auto){stopAuto();return}
+ $('#auto').textContent='Ⅱ'
  if(document.hidden)return
- progress=$('#bar').animate?.([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:5600,fill:'forwards'})
- timer=setTimeout(()=>{if(auto&&!document.hidden)show(n+1)},5600)
+ progress=$('#bar').animate?.([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:3800,fill:'forwards'})
+ timer=setTimeout(()=>{if(auto&&!document.hidden)show(n+1)},3800)
 }
-$('#auto').onclick=()=>{if(auto){stopAuto();request++;tip.hidden=true}else{auto=true;if(page===13)show(0);else schedule(page)}}
+$('#auto').onclick=()=>{if(auto){stopAuto();request++;tip.hidden=true}else{auto=true;if(page===26)show(0);else schedule(page)}}
 document.addEventListener('visibilitychange',()=>{if(!book.hidden&&auto)schedule(page)})
 for(let side of ['top','bottom']){
  let paths=''
